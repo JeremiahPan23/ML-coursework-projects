@@ -314,6 +314,18 @@
   .featured-chart {
     display: flex; flex-direction: column; gap: 8px;
   }
+  .chart-switch {display:flex;flex-wrap:wrap;gap:6px}
+  .chart-switch button {
+    font:12px var(--mono);padding:8px 10px;min-height:36px;cursor:pointer;
+    color:var(--text);background:white;border:1px solid var(--border);border-radius:var(--radius);
+  }
+  .chart-switch button:hover {border-color:var(--accent)}
+  .chart-switch button[aria-pressed="true"] {background:var(--accent);color:white}
+  .chart-switch button:focus-visible {outline:2px solid var(--accent);outline-offset:2px}
+  @media(max-width:400px) {
+    .chart-switch {gap:4px}
+    .chart-switch button {flex:auto;padding:8px 4px}
+  }
   .chart-container {
     border: 1px solid var(--border);
     border-radius: var(--radius);
@@ -553,8 +565,14 @@
     team: "Jeremiah (Jiaxin) Pan (Leader), Zhenyu Xiao, Fanling Zeng, Tingrui Li, Sicheng Li",
     bestModel: "Linear SVM (C=1) · Weighted F1: 0.98",
     dataset: "BBC News · 428 train / 106 test",
-    chartImage: "images/knn-decision-boundary.png",
-    chartCaption: "Fig. 1 · kNN on two principal components of TF-IDF features. This plot uses k = 15. The tuned classifier used k = 11. Both use Euclidean distance.",
+    charts: [
+      { name: "Linear SVM", image: "images/linear-svm-boundary.png",
+        caption: "Linear SVM · A straight line divides the PCA plane (C = 1). The reported test score uses the full feature space." },
+      { name: "kNN", image: "images/knn-decision-boundary.png",
+        caption: "kNN · This PCA plot uses 15 neighbours. The tuned classifier used 11. Both use Euclidean distance." },
+      { name: "RBF SVM", image: "images/rbf-svm-boundary.png",
+        caption: "RBF SVM · A curved boundary on the same PCA plane, fitted with C = 1000 and γ = 0.01." }
+    ],
     html: "A3_Group_4.html",
     notebook: "A3_Group_4.ipynb"
   };
@@ -635,13 +653,34 @@
           </div>
         </div>
         <div class="featured-chart">
+          <div class="chart-switch" role="group" aria-label="Compare decision boundaries"></div>
           <div class="chart-container">
-            <img src="${f.chartImage}" alt="${f.title} — decision boundary visualization" class="chart-img" />
+            <img class="chart-img" />
           </div>
-          <p class="chart-caption">${f.chartCaption}</p>
+          <p class="chart-caption" aria-live="polite"></p>
         </div>
       </div>
       <div class="featured-team">Team: ${f.team}</div>`;
+
+    const controls = featuredEl.querySelector('.chart-switch');
+    const image = featuredEl.querySelector('.chart-img');
+    const caption = featuredEl.querySelector('.chart-caption');
+    function showChart(index) {
+      const chart = f.charts[index];
+      buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+      image.alt = chart.name + ' decision boundary for BBC entertainment and technology articles on two principal components of TF-IDF features';
+      image.src = chart.image;
+      caption.textContent = chart.caption;
+    }
+    const buttons = f.charts.map((chart, i) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = chart.name;
+      button.addEventListener('click', () => showChart(i));
+      controls.appendChild(button);
+      return button;
+    });
+    showChart(0);
   }
 
   // ===== Render individual homework cards (compact) =====
